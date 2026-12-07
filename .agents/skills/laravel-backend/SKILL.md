@@ -58,6 +58,7 @@ app/
    - For **JSON API endpoints** (outside Inertia), place routes in `routes/api.php` and return `JsonResource` with proper HTTP status codes (`201`, `204`, `422`)—never mix with `Inertia::render()`.
 5. **Verification**:
    - Verify no new/edited `.php` file exceeds 200 lines.
-   - Run tests and linter:
+   - Run tests, formatter, and static analysis (see the `testing` skill for full QA):
      - `php artisan test`
-     - `./vendor/bin/pint --test` *(if Pint is installed)*
+     - `./vendor/bin/pint --test`
+     - `./vendor/bin/phpstan analyse` *(required—install `larastan/larastan` and set up `phpstan.neon` if missing)*

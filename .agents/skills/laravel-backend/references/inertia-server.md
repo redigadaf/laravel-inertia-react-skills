@@ -43,6 +43,30 @@ Reference for writing Inertia responses in Laravel (supports Inertia v2 and v3).
 - After `POST`, `PUT`, `PATCH`, or `DELETE`, always return a standard Laravel redirect with a flash message (`to_route('users.index')->with('success', 'Saved successfully.')` or `back()->with('success', ...)`).
 - Never return `Inertia::render()` directly from a mutation endpoint (prevents *double-submit* on browser refresh).
 
+## Error Pages (404 / 403 / 500 / 503 / 419)
+
+- Render branded Inertia error pages in production instead of default Laravel error screens via `bootstrap/app.php`:
+  ```php
+  ->withExceptions(function (Exceptions $exceptions) {
+      $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+          $status = $response->getStatusCode();
+
+          if (! app()->environment(['local', 'testing']) && in_array($status, [403, 404, 500, 503])) {
+              return Inertia::render('ErrorPage', ['status' => $status])
+                  ->toResponse($request)
+                  ->setStatusCode($status);
+          }
+
+          if ($status === 419) {
+              return back()->with('error', 'The page expired, please try again.');
+          }
+
+          return $response;
+      });
+  })
+  ```
+- Keep Laravel's detailed debug screens in `local`/`testing` environments, and never expose exception messages or stack traces in the `ErrorPage` props.
+
 ## Authentication & Authorization
 
 - **Use Session-Based Auth (`web` guard):** For Inertia pages (standard login, Breeze/Fortify, or Socialite), use session cookies + CSRF—**never** JWTs or `localStorage` tokens.

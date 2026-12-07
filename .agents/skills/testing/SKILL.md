@@ -35,6 +35,7 @@ For every CRUD feature or critical flow, cover these 5 areas:
    - **Mass Assignment:** Submit forbidden fields (e.g., `role: 'admin'`, `is_admin: true`, foreign `user_id`) to `POST`/`PUT` and verify they remain unchanged in the database.
    - **Inertia Props Leak:** Use `assertInertia()` (`->missing(...)`) to ensure sensitive attributes (`password`, `remember_token`, secrets/tokens) never leak to frontend props.
    - **Upload & Rate Limiting:** Verify invalid MIME/extension/oversized uploads are rejected, and `throttle`-protected endpoints return `429`.
+   - **JSON-LD Escaping (if SEO is used):** Verify a record containing `</script>` in a dashboard-editable field renders escaped (`\u003c/script>`) on public pages.
 4. **Validation & Database Side Effects:** Use `RefreshDatabase` + Factories; assert `assertSessionHasErrors([...])`, DB transactions, flash messages, and cache invalidation.
 5. **Public / SEO (if public-facing):** Assert HTTP `200`, `Content-Type: application/xml` for `/sitemap.xml` & sub-sitemaps, and `/robots.txt`.
 

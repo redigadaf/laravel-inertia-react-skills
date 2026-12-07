@@ -4,7 +4,8 @@ Reference for Inertia.js on the React client (compatible with Inertia v2 and v3)
 
 ## Navigation & Head
 
-- **Internal navigation**: Always use `<Link href={...}>` from `@inertiajs/react` (never plain `<a>` tags, to avoid full-page reloads).
+- **Internal navigation**: Use `<Link href={...}>` from `@inertiajs/react` for internal app routes (avoids full-page reloads).
+- **External links & downloads**: Use plain `<a>` for external URLs, `mailto:`/`tel:` links, and file downloads; add `target="_blank" rel="noopener noreferrer"` when opening external sites in a new tab.
 - **Programmatic navigation**: Use `router.visit()`, `router.get()`, `router.post()`, etc. with the project's route helper (Ziggy `route()` or Wayfinder).
 - **Title & Meta**: Use `<Head title="Page Title" />` in every Page component.
 - **Persistent Layout**:
@@ -59,6 +60,12 @@ Reference for Inertia.js on the React client (compatible with Inertia v2 and v3)
   ```
 - Always debounce search inputs (e.g. 300ms) before calling `router.get` to avoid flooding the server.
 - Leverage modern Inertia features (`<Deferred>`, `<WhenVisible>`, `prefetch`, `usePoll`, plus `useHttp` and *optimistic updates* on Inertia v3) instead of manual fetch calls without clear reason.
+
+## Error Page (`pages/ErrorPage.jsx`)
+
+- Create a single `ErrorPage.jsx` that receives `status` and maps it to a clear title, short helpful message, and recovery action (e.g., *"Back to dashboard"* / *"Go to homepage"*) using `shadcn/ui` components.
+- Cover `403` (no access), `404` (not found), `500` (server error), and `503` (maintenance); never render raw exception details.
+- Match the app's visual identity so error screens feel part of the product, not a default framework page.
 
 ## Frontend Performance Optimizations
 

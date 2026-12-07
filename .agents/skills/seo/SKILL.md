@@ -41,6 +41,12 @@ Cross-framework technical SEO guide for public-facing pages. Detect the project 
 
 - Use descriptive, permanent **slug-based** URLs (if a slug changes, consider a `301` redirect).
 - Inject `<script type="application/ld+json">` (`@context: "https://schema.org"`) for key content pages (`Article`, `Product`, `Organization`, `BreadcrumbList`, `FAQPage`) using validated data.
+- **Escape JSON-LD to prevent XSS (Mandatory):** `JSON.stringify` does not escape `</script>`, so dashboard-editable values could break out of the script tag. Always escape `<` before injecting:
+  ```jsx
+  const jsonLd = JSON.stringify(schema).replace(/</g, '\\u003c');
+  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+  ```
+  - Apply the same escaping for Svelte `{@html}` and Next.js. On Laravel/Blade, use `json_encode($schema, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)`.
 
 ## 5. Dashboard SEO & Sitemap Management *(If Admin/CMS Exists)*
 

@@ -17,7 +17,7 @@ These rules are always active to keep the codebase clean, secure, and modular.
 ## 3. Security & Basic Performance
 - **Backend is the source of truth:** Always enforce validation (`FormRequest`) and authorization (`Policy`/`Gate`/middleware) on the server.
 - **Anti Mass Assignment & Safe Uploads:** Always use `$request->validated()` (never `$request->all()`) with explicit `$fillable`; validate MIME types & max file size on uploads; apply `throttle` middleware on auth/public endpoints.
-- **Anti XSS & Data Leaks:** Never use `dangerouslySetInnerHTML` without sanitization; select columns explicitly or use `Resource` so sensitive attributes never leak into Inertia props.
+- **Anti XSS & Data Leaks:** Never use `dangerouslySetInnerHTML` without sanitization (sole exception: JSON-LD scripts, which must escape `<` as `\u003c`—see the `seo` skill); select columns explicitly or use `Resource` so sensitive attributes never leak into Inertia props.
 - **Safe & Efficient Queries:** Use parameterized Eloquent/Query Builder queries (no raw SQL string interpolation) and prevent *N+1 queries* with eager loading (`with()`).
 - Never hardcode API keys, passwords, or secrets in code.
 
