@@ -24,7 +24,7 @@ Cross-framework technical SEO guide for public-facing pages. Detect the project 
   - **Laravel + Inertia React:** Use `<Head>` (`@inertiajs/react`), enable **Inertia SSR** (`inertia:start-ssr`), or inject primary OG fallback meta tags from `app.blade.php` on the server.
   - **Next.js (App Router):** Use `metadata` / `generateMetadata()` (built-in SSR/SSG).
   - **Svelte / SvelteKit:** Use `<svelte:head>` (with data from `+page.server.js` / `+page.js` in SvelteKit for SSR output).
-- **Semantic HTML:** At most **1 `<h1>`** per page, sequential headings (`h1 → h2 → h3`), semantic landmarks (`<main>`, `<article>`, `<nav>`), descriptive `alt` text, and explicit image dimensions (`width`/`height`).
+- **Semantic HTML:** At most **1 `<h1>`** per page (strictly inside `<main>`), sequential headings (`h1 → h2 → h3`), never use heading tags (`<h1>`–`<h6>`) for navbar logos or footer section labels (use `<a>` / `<span>` / `<p>`), semantic landmarks (`<main>`, `<article>`, `<nav>`), descriptive `alt` text, and explicit image dimensions (`width`/`height`).
 
 ## 3. Dynamic Chunked Sitemap & `robots.txt`
 
