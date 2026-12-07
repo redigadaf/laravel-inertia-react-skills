@@ -1,6 +1,6 @@
-# Contoh Pest + Inertia & Template Laporan `.docs/testing/`
+# Pest + Inertia Examples & `.docs/testing/` Report Template
 
-## 1. Pola Test Inertia (Pest)
+## 1. Inertia Test Patterns (Pest)
 
 ```php
 use App\Models\User;
@@ -50,26 +50,26 @@ it('prevents mass assignment and sensitive prop leaks', function () {
 });
 ```
 
-## 2. Template Laporan `.docs/testing/<nama-fitur>.md`
+## 2. `.docs/testing/<feature-name>.md` Report Template
 
-Gunakan format ringkas berikut saat menulis laporan ke `.docs/testing/`:
+Use this concise format when writing QA reports to `.docs/testing/`:
 
 ```markdown
-# Testing Report: <Nama Fitur>
+# Testing Report: <Feature Name>
 
-- **Tanggal:** YYYY-MM-DD
-- **Scope:** <Endpoint / Halaman yang diuji>
+- **Date:** YYYY-MM-DD
+- **Scope:** <Endpoints / Pages tested>
 
-## Ringkasan Hasil
-- Backend (`php artisan test`): <Pass/Fail — jumlah test & assertions aktual>
+## Summary
+- Backend (`php artisan test`): <Pass/Fail — actual test & assertion counts>
 - Frontend (`npm run build`): <Pass/Fail>
 
-## Skenario yang Diuji
-- [x] Autentikasi & Otorisasi (`Policy` / `403` / redirect guest)
+## Scenarios Tested
+- [x] Authentication & Authorization (`Policy` / `403` / guest redirect)
 - [x] Happy path CRUD & `assertInertia` props/component
-- [x] Validasi input (`FormRequest` errors)
-- [ ] Uji browser visual *(centang hanya jika benar-benar dijalankan)*
+- [x] Input validation (`FormRequest` errors) & Security (IDOR / Mass Assignment / Prop Leak)
+- [ ] Visual browser check *(check only if actually executed)*
 
-## Temuan / Catatan
-- <Catat error yang ditemukan, atau tulis "Tidak ada temuan" jika semua lulus>
+## Findings / Notes
+- <Record any failures/issues found, or "No issues found" if all passed>
 ```

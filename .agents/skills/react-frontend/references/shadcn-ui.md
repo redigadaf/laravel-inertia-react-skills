@@ -1,56 +1,54 @@
-# Konvensi shadcn/ui & Tailwind CSS
+# shadcn/ui & Tailwind CSS Conventions
 
-Panduan penggunaan komponen `shadcn/ui` dan styling Tailwind agar konsisten, aksesibel, dan mudah dirawat.
+Guidelines for using `shadcn/ui` components and Tailwind CSS consistently, accessibly, and maintainably.
 
-## Aturan Wajib Full `shadcn/ui`
+## Mandatory Full `shadcn/ui` Rules
 
-1. **Tanpa Elemen UI HTML Native**:
-   - **Dilarang** menggunakan `<button>`, `<input>`, `<select>`, `<textarea>`, `<label>`, `<table>`, atau membuat modal/dropdown/tabs/tooltip manual.
-   - Selalu gunakan padanan `shadcn/ui`: `Button`, `Input`, `Select`, `Textarea`, `Checkbox`, `Switch`, `Label`, `Table`, `Card`, `Dialog`, `AlertDialog`, `DropdownMenu`, `Tabs`, `Badge`, `Pagination`, `Separator`, dll.
-   - Elemen HTML (`div`, `section`, `main`, `header`, `form`) hanya dipakai sebagai wrapper struktur layout semantik.
-2. **Jangan modifikasi komponen dasar `@/components/ui/*` untuk kebutuhan satu fitur saja**:
-   - Jika butuh variasi khusus fitur (misalnya tombol aksi tabel atau modal konfirmasi hapus), buat wrapper component di `components/shared/` atau folder fitur terkait (`pages/<Fitur>/components/`).
-3. **Wajib Install via CLI Jika Komponen Belum Ada**:
-   - Jangan pernah *fallback* ke HTML native jika komponen belum tersedia. Jalankan `npx shadcn@latest add <component>` agar dependensi Radix/Lucide dan path alias tetap sinkron.
-4. **Gunakan `cn()` untuk class dinamis**:
-   - Selalu gabungkan class kondisional menggunakan `cn` dari `@/lib/utils`, bukan string concatenation manual.
-5. **Konsistensi Ikon (`lucide-react`)**:
-   - Gunakan ikon dari `lucide-react` (bawaan `shadcn/ui`); jangan mencampur dengan library ikon lain atau SVG manual.
+1. **Zero Native HTML UI Elements**:
+   - **Never** use `<button>`, `<input>`, `<select>`, `<textarea>`, `<label>`, `<table>`, or hand-rolled modals/dropdowns/tabs/tooltips.
+   - Always use `shadcn/ui` equivalents: `Button`, `Input`, `Select`, `Textarea`, `Checkbox`, `Switch`, `Label`, `Table`, `Card`, `Dialog`, `AlertDialog`, `DropdownMenu`, `Tabs`, `Badge`, `Pagination`, `Separator`, etc.
+   - Native HTML elements (`div`, `section`, `main`, `header`, `form`) are strictly for semantic layout wrappers.
+2. **Do Not Modify Base `@/components/ui/*` for Single-Feature Needs**:
+   - For feature-specific variations (e.g., table row action buttons or delete confirmation modals), create wrapper components in `components/shared/` or `pages/<Feature>/components/`.
+3. **Always Install via CLI When Missing**:
+   - Never fall back to native HTML if a component is not yet installed. Run `npx shadcn@latest add <component>` to keep Radix/Lucide dependencies and path aliases in sync.
+4. **Use `cn()` for Dynamic Classes**:
+   - Always merge conditional classes using `cn` from `@/lib/utils`, never manual string concatenation.
+5. **Icon Consistency (`lucide-react`)**:
+   - Use icons from `lucide-react` (standard with `shadcn/ui`); do not mix other icon libraries or raw inline SVGs.
 
-## Pola Form & Aksesibilitas
+## Forms & Accessibility Patterns
 
-- Gunakan pasangan `Label` + `Input` / `Select` / `Textarea` dengan `htmlFor` dan `id` yang cocok.
-- Untuk `Select` / `RadioGroup`, hubungkan dengan `onValueChange={(val) => setData('field', val)}`; untuk `Checkbox` / `Switch`, gunakan `onCheckedChange={(checked) => setData('field', checked)}`. Jangan gunakan `<SelectItem value="">` (string kosong memicu error Radix UI—pakai nilai sentinel seperti `"all"`).
-- Tampilkan pesan error validasi di bawah field terkait dengan atribut aksesibel (`aria-invalid={Boolean(errors.field)}`).
-- Nonaktifkan tombol submit saat `processing` bernilai `true` dan tampilkan indikator loading yang jelas (misal spinner + teks).
-- Untuk aksi destruktif (hapus data), selalu gunakan `AlertDialog` atau `Dialog` konfirmasi—jangan gunakan `window.confirm()`.
+- Pair `Label` + `Input` / `Select` / `Textarea` with matching `htmlFor` and `id`.
+- For `Select` / `RadioGroup`, bind via `onValueChange={(val) => setData('field', val)}`; for `Checkbox` / `Switch`, use `onCheckedChange={(checked) => setData('field', checked)}`. Never use `<SelectItem value="">` (empty strings throw a Radix UI runtime error—use a sentinel value like `"all"`).
+- Render validation errors below the relevant field with `aria-invalid={Boolean(errors.field)}`.
+- Disable submit buttons when `processing` is `true` and show a clear loading indicator (e.g. spinner + text).
+- Always use `AlertDialog` or `Dialog` for destructive confirmations—never `window.confirm()`.
 
-## Pola Tabel & Data Display
+## Tables & Data Display
 
-- Pisahkan kolom/baris tabel atau aksi per baris ke sub-komponen jika halaman `Index.jsx` mulai panjang.
-- Selalu sediakan **Empty State** yang informatif saat data kosong (terutama saat hasil pencarian/filter tidak ditemukan).
-- Pastikan tampilan **responsif di mobile**: bungkus tabel lebar dengan `overflow-x-auto`, gunakan grid adaptif (`grid-cols-1 md:grid-cols-...`), dan susun toolbar/filter dengan `flex-wrap` agar tidak meluber di layar kecil.
-- Gunakan token warna semantik Tailwind/shadcn (`bg-background`, `text-foreground`, `text-muted-foreground`, `text-destructive`, `border`) agar mendukung light/dark mode secara otomatis.
+- Extract table columns/rows or row actions into sub-components if `Index.jsx` grows large.
+- Always provide an informative **Empty State** when no data exists (especially when search/filters return no matches).
+- Ensure **mobile responsiveness**: wrap wide tables in `overflow-x-auto`, use adaptive grids (`grid-cols-1 md:grid-cols-...`), and apply `flex-wrap` on toolbars/filters.
+- Use semantic Tailwind/shadcn color tokens (`bg-background`, `text-foreground`, `text-muted-foreground`, `text-destructive`, `border`) for automatic light/dark mode support.
 
 ## Anti-AI-Slop & UI Craft
 
-Terapkan prinsip berikut agar tampilan terasa seperti aplikasi produksi yang matang, bukan template generik AI:
+Apply these rules so interfaces look like mature production software rather than generic AI templates:
 
-1. **Ikuti Desain Proyek yang Ada**:
-   - Selalu cek halaman/komponen yang sudah ada (spacing, radius, ukuran font, pola header) sebelum mendesain halaman baru agar konsisten.
-2. **Hindari Dekorasi Klise**:
-   - Jangan gunakan gradien mencolok (seperti ungu/biru neon), *glassmorphism* berlebihan, *drop-shadow* tebal, atau *hover bounce* yang mengganggu.
-   - Jangan bungkus semua elemen ke dalam *card-in-card* jika cukup dipisahkan dengan spacing, heading, atau `Separator`.
-3. **Disiplin Warna & Tipografi**:
-   - Gunakan palet netral (`background`, `muted`, `border`) sebagai mayoritas tampilan, plus maksimal 1 warna aksen (`primary`) untuk aksi utama.
-   - Gunakan warna semantik (`destructive`, badge status) hanya untuk makna nyata, bukan hiasan warna-warni.
-   - Jaga hierarki ukuran teks dan berat font (`text-2xl font-semibold` untuk judul halaman, `text-sm text-muted-foreground` untuk deskripsi).
-4. **Tanpa Konten & Ikon Berlebihan**:
-   - Jangan menempelkan ikon/emoji di setiap judul, label, atau tombol jika teksnya sudah cukup jelas.
-   - Jangan membuat statistik, metrik, atau teks marketing palsu (*placeholder fluff*) yang tidak berasal dari data nyata atau kebutuhan fitur.
+1. **Follow Existing Project Design**:
+   - Inspect existing pages/components (spacing, radius, font scale, header patterns) before designing new views for consistency.
+2. **Avoid Cliché Decoration**:
+   - Avoid flashy gradients (e.g., neon purple/blue), excessive *glassmorphism*, heavy *drop-shadows*, or distracting *hover bounce* animations.
+   - Avoid *card-in-card* nesting when spacing, headings, or `Separator` are cleaner.
+3. **Color & Typography Discipline**:
+   - Keep neutrals (`background`, `muted`, `border`) dominant, with at most 1 brand accent (`primary`) for primary actions.
+   - Reserve semantic colors (`destructive`, status badges) for real meaning, not decoration.
+   - Maintain clear typographic hierarchy (`text-2xl font-semibold` for page titles, `text-sm text-muted-foreground` for descriptions).
+4. **No Decorative Bloat or Fake Content**:
+   - Do not attach icons/emojis to every heading, label, or button when text alone is clear.
+   - Never invent fake stats, metrics, or placeholder marketing fluff unrelated to real data.
 5. **Modern UI Polish**:
-   - Gunakan `border` tipis dan kontras latar lembut (`bg-muted/40`) untuk membedakan area navigasi/header, alih-alih shadow tebal.
-   - Tambahkan `tracking-tight` pada heading utama dan `tabular-nums` pada angka di tabel/harga/metrik agar sejajar rapi.
-   - Gunakan `Sheet` / `Dialog` untuk detail atau form ringan, `DropdownMenu` (titik tiga) untuk aksi baris tabel yang banyak, `Skeleton` untuk *loading state*, serta *empty state* yang memberi arah tindakan jelas (tombol CTA).
-
-
+   - Use thin `border`s and soft surface contrast (`bg-muted/40`) to separate navigation/headers instead of heavy shadows.
+   - Apply `tracking-tight` on main headings and `tabular-nums` on numbers in tables, prices, and metrics.
+   - Use `Sheet` / `Dialog` for quick details or lightweight forms, `DropdownMenu` (three-dot menu) for crowded row actions, `Skeleton` for loading states, and actionable *empty states* with a clear CTA.

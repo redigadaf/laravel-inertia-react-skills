@@ -10,54 +10,54 @@ description: >-
 
 # Technical SEO (Multi-Framework)
 
-Panduan SEO teknis lintas framework untuk halaman publik. Deteksi stack proyek terlebih dahulu (`package.json` / `composer.json`) sebelum menulis implementasi.
+Cross-framework technical SEO guide for public-facing pages. Detect the project stack first (`package.json` / `composer.json`) before implementing.
 
-## 1. Pisahkan Halaman Publik vs Privat
+## 1. Separate Public vs. Private Pages
 
-- **Halaman Publik** (Landing Page, Artikel, Katalog, Profil): Wajib menerapkan seluruh standar SEO di bawah.
-- **Halaman Privat** (Dashboard, Admin, Settings, Auth): Blokir path internal di `robots.txt` (`/dashboard`, `/admin`) dan tambahkan `<meta name="robots" content="noindex, nofollow" />` bila perlu.
+- **Public Pages** (Landing Page, Articles, Catalog, Profiles): Apply all SEO standards below.
+- **Private Pages** (Dashboard, Admin, Settings, Auth): Block internal paths in `robots.txt` (`/dashboard`, `/admin`) and add `<meta name="robots" content="noindex, nofollow" />` where appropriate.
 
 ## 2. Meta Tags, Open Graph & SSR
 
-- Setiap halaman publik wajib memiliki `<title>` unik, `meta description`, `link[rel="canonical"]`, Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`), dan Twitter Card (`twitter:card`).
-- **Pastikan Crawler & Preview Sosmed (WA/X/Facebook) Membaca Meta:**
-  - **Laravel + Inertia React:** Gunakan `<Head>` (`@inertiajs/react`), aktifkan **Inertia SSR** (`inertia:start-ssr`), atau kirim meta OG *fallback* dari server via `app.blade.php`.
-  - **Next.js (App Router):** Gunakan `metadata` / `generateMetadata()` (SSR/SSG bawaan).
-  - **Svelte / SvelteKit:** Gunakan `<svelte:head>` (dengan data dari `+page.server.js` / `+page.js` pada SvelteKit agar ter-render SSR).
-- **HTML Semantik:** Maksimal **1 `<h1>`** per halaman, heading berurutan (`h1 → h2 → h3`), tag semantik (`<main>`, `<article>`, `<nav>`), serta `alt` deskriptif dan dimensi gambar (`width`/`height`) yang jelas.
+- Every public page must have a unique `<title>`, `meta description`, `link[rel="canonical"]`, Open Graph (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`), and Twitter Card (`twitter:card`).
+- **Ensure Crawlers & Social Previews (WhatsApp/X/Facebook) Read Meta Tags:**
+  - **Laravel + Inertia React:** Use `<Head>` (`@inertiajs/react`), enable **Inertia SSR** (`inertia:start-ssr`), or inject primary OG fallback meta tags from `app.blade.php` on the server.
+  - **Next.js (App Router):** Use `metadata` / `generateMetadata()` (built-in SSR/SSG).
+  - **Svelte / SvelteKit:** Use `<svelte:head>` (with data from `+page.server.js` / `+page.js` in SvelteKit for SSR output).
+- **Semantic HTML:** At most **1 `<h1>`** per page, sequential headings (`h1 → h2 → h3`), semantic landmarks (`<main>`, `<article>`, `<nav>`), descriptive `alt` text, and explicit image dimensions (`width`/`height`).
 
 ## 3. Dynamic Chunked Sitemap & `robots.txt`
 
-- **Sitemap Index + Chunking (Wajib untuk Konten Dinamis):**
-  - Jangan menumpuk ribuan URL dalam 1 file `sitemap.xml` (batas protokol 50.000 URL / 50MB dan rawan timeout).
-  - Buat **Sitemap Index** (`/sitemap.xml`) yang menunjuk ke sub-sitemap ter-chunk (misal per 1.000–5.000 URL: `/sitemap-static.xml`, `/sitemap-posts-1.xml`).
-  - Query hanya kolom minimal (`slug`/`id`, `updated_at`) untuk konten *published*, gunakan chunking/pagination, cache hasilnya, dan kembalikan `Content-Type: application/xml; charset=utf-8`:
-    - **Laravel:** Controller + `select(['id', 'slug', 'updated_at'])` + `chunk()` + `Cache::remember()` (invalidate saat data berubah).
-    - **Next.js:** `app/sitemap.js` dengan `generateSitemaps()`.
-    - **SvelteKit:** Server endpoint (`src/routes/sitemap.xml/+server.js` & `sitemap-[type]-[page].xml/+server.js`) mengembalikan XML ter-cache.
-- **`robots.txt`:** Izinkan crawl halaman publik, blokir area privat, dan cantumkan `Sitemap: https://domain-anda.com/sitemap.xml`.
+- **Sitemap Index + Chunking (Required for Dynamic Content):**
+  - Never dump thousands of URLs into a single `sitemap.xml` (50,000 URL / 50MB limit and timeout risk).
+  - Serve a **Sitemap Index** (`/sitemap.xml`) pointing to chunked sub-sitemaps (e.g. 1,000–5,000 URLs each: `/sitemap-static.xml`, `/sitemap-posts-1.xml`).
+  - Query minimal columns only (`slug`/`id`, `updated_at`) for *published* content, paginate/chunk queries, cache results, and return `Content-Type: application/xml; charset=utf-8`:
+    - **Laravel:** Controller + `select(['id', 'slug', 'updated_at'])` + `chunk()` + `Cache::remember()` (invalidate on write).
+    - **Next.js:** `app/sitemap.js` using `generateSitemaps()`.
+    - **SvelteKit:** Server endpoints (`src/routes/sitemap.xml/+server.js` & `sitemap-[type]-[page].xml/+server.js`) returning cached XML.
+- **`robots.txt`:** Allow crawling public pages, disallow private areas, and include `Sitemap: https://your-domain.com/sitemap.xml`.
 
-## 4. Clean URL & Structured Data (JSON-LD Schema.org)
+## 4. Clean URLs & Structured Data (JSON-LD Schema.org)
 
-- Gunakan URL berbasis **slug** yang deskriptif dan permanen (jika slug berubah, pertimbangkan redirect `301`).
-- Sisipkan `<script type="application/ld+json">` (`@context: "https://schema.org"`) untuk halaman konten utama (`Article`, `Product`, `Organization`, `BreadcrumbList`, `FAQPage`) menggunakan data tervalidasi.
+- Use descriptive, permanent **slug-based** URLs (if a slug changes, consider a `301` redirect).
+- Inject `<script type="application/ld+json">` (`@context: "https://schema.org"`) for key content pages (`Article`, `Product`, `Organization`, `BreadcrumbList`, `FAQPage`) using validated data.
 
-## 5. Manajemen SEO & Sitemap via Dashboard *(Jika Ada Admin/CMS)*
+## 5. Dashboard SEO & Sitemap Management *(If Admin/CMS Exists)*
 
-Jika proyek memiliki halaman admin/dashboard untuk mengelola SEO secara dinamis:
+When the application includes an admin dashboard to manage SEO dynamically:
 
-- **Global, Halaman Statis & Per-Record SEO (Full Override + Auto-Default):**
-  - Simpan pengaturan global (`site_name`, `title_separator`, `meta_description`, `og_image`, `robots_txt`), SEO **halaman statis** (Home, About, Contact), serta metadata **per-record** (`meta_title`, `meta_description`, `og_title`, `og_description`, `og_image`, `canonical_url`, `noindex`, dan **override JSON-LD**).
-  - Terapkan **fallback otomatis** ke judul/ringkasan/gambar konten & template global jika field override belum diisi.
-- **Pengaturan Sitemap di Dashboard:**
-  - Sediakan kontrol untuk mengaktifkan/menonaktifkan tipe konten di sitemap, mengatur `chunk_size`, `changefreq`/`priority` default, mengecualikan item bertanda `noindex` secara otomatis, serta melihat status jumlah URL & tombol **"Clear / Regenerate Sitemap Cache"**.
-- **UI Dashboard (`shadcn/ui`):**
-  - Tampilkan status kelengkapan SEO per item (`Badge`), input dengan penghitung karakter (`meta_title` ≤ 60, `meta_description` ≤ 160), `Switch` untuk `noindex`, dan **Live SERP Preview**.
-- **Cache Invalidation & Keamanan:**
-  - Validasi semua input via `FormRequest` (otorisasi admin), sanitasi konten `robots.txt`/JSON-LD, dan otomatis *clear/refresh* cache SEO & sitemap setiap kali pengaturan disimpan.
+- **Global, Static Pages & Per-Record SEO (Full Override + Auto-Default):**
+  - Store global settings (`site_name`, `title_separator`, `meta_description`, `og_image`, `robots_txt`), **static page** SEO (Home, About, Contact), and **per-record** metadata (`meta_title`, `meta_description`, `og_title`, `og_description`, `og_image`, `canonical_url`, `noindex`, plus **JSON-LD overrides**).
+  - Apply **automatic fallbacks** to content title/summary/image and global templates when override fields are empty.
+- **Sitemap Controls in Dashboard:**
+  - Provide controls to enable/disable content types in the sitemap, configure `chunk_size`, default `changefreq`/`priority`, auto-exclude `noindex` items, view URL counts, and trigger **"Clear / Regenerate Sitemap Cache"**.
+- **Dashboard UI (`shadcn/ui`):**
+  - Display SEO completeness status (`Badge`), inputs with character counters (`meta_title` ≤ 60, `meta_description` ≤ 160), `Switch` for `noindex`, and a **Live SERP Preview**.
+- **Cache Invalidation & Security:**
+  - Validate all inputs via `FormRequest` (admin-authorized), sanitize `robots.txt`/JSON-LD values, and automatically clear/refresh SEO and sitemap caches on save.
 
-## 6. Verifikasi
+## 6. Verification
 
-- Pastikan file kode tetap modular dan ringkas.
-- Uji `/sitemap.xml`, sub-sitemap, dan `/robots.txt` (HTTP `200`, `application/xml` valid).
-- Pastikan `<title>`, `meta description`, `canonical`, `og:*`, dan JSON-LD terbaca di HTML/SSR output halaman publik.
+- Ensure all code files remain modular and concise.
+- Test `/sitemap.xml`, sub-sitemaps, and `/robots.txt` (HTTP `200`, valid `application/xml`).
+- Confirm `<title>`, `meta description`, `canonical`, `og:*`, and JSON-LD appear in HTML/SSR output on public pages.

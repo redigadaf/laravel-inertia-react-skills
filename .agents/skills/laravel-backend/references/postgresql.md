@@ -1,23 +1,23 @@
-# Konvensi PostgreSQL di Laravel
+# PostgreSQL Conventions in Laravel
 
-Panduan praktis query, migration, dan transaksi khusus PostgreSQL.
+Practical guidelines for PostgreSQL queries, migrations, and transactions in Laravel.
 
-## Pencarian & Query
+## Queries & Search
 
-- **Case-insensitive search**: Di PostgreSQL, operator `LIKE` bersifat *case-sensitive*. Selalu gunakan **`ILIKE`** untuk fitur pencarian teks:
+- **Case-insensitive search**: In PostgreSQL, `LIKE` is *case-sensitive*. Always use **`ILIKE`** for text search:
   ```php
   $query->where('name', 'ilike', "%{$search}%");
   ```
-- **Parameter binding**: Jangan pernah menyisipkan variabel langsung ke `DB::raw()` / `whereRaw()`. Selalu gunakan binding array (`whereRaw('...', [$val])`) atau Query Builder standar.
-- **Cegah N+1**: Selalu gunakan `with([...])` atau `loadMissing([...])` sebelum memetakan data ke Resource/Inertia props.
+- **Parameter binding**: Never interpolate variables directly into `DB::raw()` / `whereRaw()`. Always use binding arrays (`whereRaw('...', [$val])`) or standard Query Builder methods.
+- **Prevent N+1**: Always use `with([...])` or `loadMissing([...])` before mapping data into Resources or Inertia props.
 
-## Migration & Indexing
+## Migrations & Indexing
 
-- Tambahkan `->index()` pada kolom yang sering dipakai untuk `WHERE`, `ORDER BY`, atau filter (seperti `status`, `created_at`, `foreignId()->constrained()`).
-- Untuk kolom `jsonb`, gunakan `jsonb` (bukan `json`) jika perlu indexing atau query path JSON.
-- Untuk constraint unik pada model dengan `SoftDeletes`, pertimbangkan partial unique index (`WHERE deleted_at IS NULL`) via migration jika data yang sudah dihapus boleh dibuat ulang dengan nilai sama.
+- Add `->index()` on columns frequently used in `WHERE`, `ORDER BY`, or filters (e.g., `status`, `created_at`, `foreignId()->constrained()`).
+- Use `jsonb` (not `json`) when indexing or querying JSON paths.
+- For unique constraints on models with `SoftDeletes`, consider partial unique indexes (`WHERE deleted_at IS NULL`) in migrations if deleted records' values may be reused.
 
-## Transaksi & Concurrency
+## Transactions & Concurrency
 
-- Bungkus operasi tulis yang menyentuh lebih dari satu tabel atau membutuhkan konsistensi data dengan `DB::transaction(function () { ... })`.
-- Untuk pengurangan saldo, kuota, atau stok yang rawan *race condition*, gunakan `lockForUpdate()` di dalam `DB::transaction(...)`.
+- Wrap multi-table writes or consistency-critical operations in `DB::transaction(function () { ... })`.
+- When decrementing balances, quotas, or stock prone to *race conditions*, use `lockForUpdate()` inside `DB::transaction(...)`.

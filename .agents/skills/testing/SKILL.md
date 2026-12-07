@@ -8,50 +8,50 @@ description: >-
 
 # Testing & QA Reporting
 
-Panduan pembuatan dan eksekusi test untuk aplikasi **Laravel + Inertia.js + React JS + PostgreSQL**, serta standar penulisan laporan ke `.docs/testing/`.
+Guide for writing and executing tests in **Laravel + Inertia.js + React JS + PostgreSQL** applications, plus reporting standards in `.docs/testing/`.
 
-## 1. Deteksi Setup & Struktur Folder
+## 1. Setup Detection & Folder Structure
 
-Cek `composer.json` / `tests/Pest.php` untuk mendeteksi **Pest** atau **PHPUnit**. Gunakan struktur berikut:
+Inspect `composer.json` / `tests/Pest.php` to detect **Pest** or **PHPUnit**. Use this structure:
 
 ```text
 tests/
 ├── Feature/
-│   └── <Fitur>/             # Test HTTP, auth, validasi, DB, & assertInertia
-└── Unit/                    # Test Action / helper terisolasi
+│   └── <Feature>/           # HTTP, auth, validation, DB, & assertInertia tests
+└── Unit/                    # Isolated Action / helper unit tests
 .docs/
-└── testing/                 # Laporan hasil QA/testing (opsional, sesuai permintaan)
+└── testing/                 # QA/testing reports (optional, per request)
 ```
 
-- Jaga setiap file test tetap **≤ 200 baris** (pecah berdasarkan skenario/fitur bila mulai panjang).
+- Keep every test file **≤ 200 lines** (split by scenario/feature if it grows).
 
-## 2. Cakupan Test Wajib per Fitur
+## 2. Mandatory Test Coverage per Feature
 
-Untuk setiap fitur CRUD atau alur penting, uji minimal 4 skenario berikut:
-1. **Authentication & Authorization:** Guest diarahkan ke login; user tanpa izin mendapat `403` (uji `Policy`/middleware).
-2. **Happy Path & Inertia Contract:** Endpoint `GET` mengembalikan `assertInertia()` dengan nama komponen halaman yang tepat (`Users/Index`) dan props yang diharapkan (termasuk paginasi & filter).
-3. **Security Testing (Wajib Ketat):**
-   - **IDOR / Broken Access Control:** Uji bahwa User A mendapat `403`/`404` saat mencoba mengakses, mengubah, atau menghapus resource milik User B.
-   - **Mass Assignment:** Kirim field terlarang (misal `role: 'admin'`, `is_admin: true`, `user_id` lain) ke `POST`/`PUT` dan pastikan tidak berubah di database.
-   - **Inertia Props Leak:** Gunakan `assertInertia()` (`->missing(...)`) untuk memastikan atribut sensitif (`password`, `remember_token`, secret/token) tidak pernah terkirim ke props frontend.
-   - **Upload & Rate Limiting:** Uji penolakan MIME/ekstensi/ukuran file upload yang tidak sah, serta status `429` pada endpoint yang diproteksi `throttle`.
-4. **Validation & Database Side Effects:** Gunakan `RefreshDatabase` + Factory; uji `assertSessionHasErrors([...])`, transaksi DB, serta flash message/cache invalidation.
-5. **Public / SEO (jika halaman publik):** Uji status `200`, `Content-Type: application/xml` untuk `/sitemap.xml` & sub-sitemap, serta `/robots.txt`.
+For every CRUD feature or critical flow, cover these 5 areas:
+1. **Authentication & Authorization:** Guests redirect to login; unauthorized users receive `403` (test `Policy`/middleware).
+2. **Happy Path & Inertia Contract:** `GET` endpoints pass `assertInertia()` with the exact page component name (`Users/Index`) and expected props (including pagination & filters).
+3. **Strict Security Testing:**
+   - **IDOR / Broken Access Control:** Verify User A receives `403`/`404` when attempting to view, edit, or delete User B's resources.
+   - **Mass Assignment:** Submit forbidden fields (e.g., `role: 'admin'`, `is_admin: true`, foreign `user_id`) to `POST`/`PUT` and verify they remain unchanged in the database.
+   - **Inertia Props Leak:** Use `assertInertia()` (`->missing(...)`) to ensure sensitive attributes (`password`, `remember_token`, secrets/tokens) never leak to frontend props.
+   - **Upload & Rate Limiting:** Verify invalid MIME/extension/oversized uploads are rejected, and `throttle`-protected endpoints return `429`.
+4. **Validation & Database Side Effects:** Use `RefreshDatabase` + Factories; assert `assertSessionHasErrors([...])`, DB transactions, flash messages, and cache invalidation.
+5. **Public / SEO (if public-facing):** Assert HTTP `200`, `Content-Type: application/xml` for `/sitemap.xml` & sub-sitemaps, and `/robots.txt`.
 
-Lihat contoh pola Pest (`assertInertia`, IDOR, Mass Assignment, Prop Leak) dan template laporan di [inertia-pest.md](./references/inertia-pest.md).
+See Pest examples (`assertInertia`, IDOR, Mass Assignment, Prop Leak) and the report template in [inertia-pest.md](./references/inertia-pest.md).
 
-## 3. Alur Eksekusi & Verifikasi
+## 3. Execution & Verification Workflow
 
-1. Jalankan test backend:
-   - `php artisan test` *(atau filter spesifik `php artisan test --filter=...` selama iterasi, lalu jalankan full suite di akhir)*.
-2. Jalankan verifikasi build & audit keamanan:
-   - `npm run build` *(dan `npm run lint` jika tersedia)*
-   - `composer audit` dan `npm audit` *(saat QA fitur besar atau sebelum rilis)*
-   - `./vendor/bin/pint --test` dan `./vendor/bin/phpstan analyse` *(wajib terpasang—jika `larastan/larastan` belum ada di proyek, install dan siapkan `phpstan.neon` terlebih dahulu)*
-3. Jika diminta verifikasi tampilan di browser, periksa tidak ada console/runtime error dan cek tampilan desktop maupun mobile.
+1. Run backend tests:
+   - `php artisan test` *(use `--filter=...` while iterating, then run the full suite at the end)*.
+2. Run build & security/quality checks:
+   - `npm run build` *(and `npm run lint` if configured)*
+   - `composer audit` and `npm audit` *(during major feature QA or before release)*
+   - `./vendor/bin/pint --test` and `./vendor/bin/phpstan analyse` *(required—if `larastan/larastan` is not yet installed in the project, install it and set up `phpstan.neon` first)*
+3. If browser verification is requested, check for zero console/runtime errors and verify both desktop and mobile viewports.
 
-## 4. Aturan Laporan ke `.docs/testing/`
+## 4. Reporting to `.docs/testing/`
 
-- **Kapan menulis laporan:** Buat atau perbarui file di `.docs/testing/` **hanya saat testing fitur lengkap, audit QA, atau saat diminta user**—jangan membuat file baru untuk setiap perbaikan kecil.
-- Simpan ke `.docs/testing/<nama-fitur>.md` (atau `.docs/testing/latest-report.md` untuk ringkasan umum) sesuai template di [inertia-pest.md](./references/inertia-pest.md).
-- **Berbasis fakta aktual:** Hanya tulis command yang benar-benar dijalankan dan hasil nyata dari terminal. Jika ada skenario yang tidak dijalankan atau gagal, catat secara jujur di bagian *Catatan / Belum Diuji*.
+- **When to write reports:** Create or update files under `.docs/testing/` **only for full feature testing, QA audits, or when requested by the user**—never create new report files for minor edits.
+- Save to `.docs/testing/<feature-name>.md` (or `.docs/testing/latest-report.md` for general summaries) following the template in [inertia-pest.md](./references/inertia-pest.md).
+- **Fact-based reporting only:** Only report commands actually executed and real terminal outputs. If a scenario was skipped or failed, state it honestly under *Findings / Notes*.

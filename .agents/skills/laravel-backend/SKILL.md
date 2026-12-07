@@ -9,55 +9,55 @@ description: >-
 
 # Laravel + Inertia Server + PostgreSQL Backend
 
-Panduan pengembangan backend Laravel untuk aplikasi Inertia.js (atau API pendukung) dengan database PostgreSQL.
+Backend development guide for Laravel + Inertia.js applications (and supporting APIs) using PostgreSQL.
 
-## Prinsip Utama
+## Core Principles
 
-1. **Modular Sejak Awal (Maksimal 200 Baris per File)**:
-   - Jaga setiap file `.php` tetap ≤ 200 baris sejak awal pembuatan fitur.
-   - **Controller Tipis**: Controller hanya menerima request (via `FormRequest`), mengecek otorisasi, memanggil `Action` / query, dan mengembalikan `Inertia::render(...)` atau `redirect()`.
-   - **Action Classes (`app/Actions/<Fitur>/`)**: Pindahkan logika bisnis, mutasi multi-tabel, atau integrasi eksternal ke Action single-responsibility (`handle()` / `execute()`).
-   - **FormRequest (`app/Http/Requests/<Fitur>/`)**: Semua validasi input wajib di `FormRequest`, bukan di Controller.
-   - **API/Inertia Resource (`app/Http/Resources/`)**: Transformasikan data model secara eksplisit agar atribut sensitif tidak bocor ke frontend.
-2. **Keamanan & Otorisasi**:
-   - Gunakan `Policy` / `Gate` / middleware untuk setiap resource yang dilindungi.
-   - Jangan pernah mengirim raw model (`User::all()`, `$request->user()`) ke Inertia props tanpa memilih kolom (`select` / `only` / `Resource`).
+1. **Modular from the Start (Max 200 Lines per File)**:
+   - Keep every `.php` file ≤ 200 lines from the start of feature development.
+   - **Thin Controllers**: Controllers only receive requests (via `FormRequest`), check authorization, invoke an `Action` / query, and return `Inertia::render(...)` or `redirect()`.
+   - **Action Classes (`app/Actions/<Feature>/`)**: Move business logic, multi-table mutations, or external integrations into single-responsibility Action classes (`handle()` / `execute()`).
+   - **FormRequests (`app/Http/Requests/<Feature>/`)**: Keep all input validation inside `FormRequest`, never in Controllers.
+   - **API/Inertia Resources (`app/Http/Resources/`)**: Transform model data explicitly so sensitive attributes never leak to the frontend.
+2. **Security & Authorization**:
+   - Use `Policy` / `Gate` / middleware on every protected resource.
+   - Never pass raw models (`User::all()`, `$request->user()`) into Inertia props without explicit column selection (`select` / `only` / `Resource`).
 3. **Inertia Server & PostgreSQL**:
-   - Lihat pola respons Inertia, pagination, dan shared props di [inertia-server.md](./references/inertia-server.md).
-   - Lihat konvensi query, indexing, dan transaksi PostgreSQL di [postgresql.md](./references/postgresql.md).
+   - See Inertia response, pagination, and shared prop patterns in [inertia-server.md](./references/inertia-server.md).
+   - See PostgreSQL query, indexing, and transaction conventions in [postgresql.md](./references/postgresql.md).
 
-## Struktur Direktori yang Disarankan
+## Recommended Directory Structure
 
 ```text
 app/
-├── Actions/                 # Logika bisnis per fitur (CreateUserAction, UpdateStockAction)
+├── Actions/                 # Feature business logic (CreateUserAction, UpdateStockAction)
 ├── Http/
-│   ├── Controllers/         # Tipis: orkestrasi request -> Action/Query -> response
+│   ├── Controllers/         # Thin: orchestrates request -> Action/Query -> response
 │   ├── Middleware/
 │   │   └── HandleInertiaRequests.php
-│   ├── Requests/            # Validasi per fitur (StoreUserRequest, UpdateUserRequest)
-│   └── Resources/           # Transformasi data aman untuk Inertia / JSON API
-├── Models/                  # Relasi, casts, dan query scope ringan
-└── Policies/                # Otorisasi akses resource
+│   ├── Requests/            # Feature validation (StoreUserRequest, UpdateUserRequest)
+│   └── Resources/           # Safe data transformation for Inertia / JSON APIs
+├── Models/                  # Relationships, casts, and lightweight query scopes
+└── Policies/                # Resource access authorization
 ```
 
-## Alur Kerja Pembuatan Fitur Backend
+## Backend Feature Workflow
 
 1. **Database & Model**:
-   - Buat migration yang jelas beserta index dan foreign key constraint.
-   - Definisikan `$fillable` (atau `$guarded`), `casts()`, dan relasi pada Model.
-2. **Otorisasi & Validasi**:
-   - Buat `Policy` jika resource punya aturan kepemilikan/role.
-   - Buat `Store...Request` dan `Update...Request` dengan pesan/aturan validasi lengkap; pastikan `authorize()` mengecek `Policy`/permission nyata untuk endpoint yang dilindungi (tidak asal `return true;`).
-3. **Logika Bisnis (`Action`)**:
-   - Untuk operasi tulis yang melibatkan 2+ langkah/tabel atau logika non-trivial, buat class di `app/Actions/<Fitur>/` dan bungkus dengan `DB::transaction(...)`.
-4. **Controller & Route**:
-   - Gunakan route bernama (`->name('users.index')`) agar kompatibel dengan Ziggy dan Wayfinder.
-   - Untuk halaman daftar, gunakan paginator Laravel (`paginate()->withQueryString()`) dan eager loading (`with()`) untuk mencegah *N+1 query*.
-   - Kembalikan `Inertia::render('Users/Index', [...])` atau `to_route(...)->with('success', '...')`.
-   - Jika membuat **API JSON endpoint** (di luar Inertia), taruh di `routes/api.php` dan kembalikan `JsonResource` dengan HTTP status yang tepat (`201`, `204`, `422`)—jangan dicampur dengan `Inertia::render()`.
-5. **Verifikasi**:
-   - Pastikan tidak ada file `.php` baru/edit yang melebihi 200 baris.
-   - Jalankan test & linter yang tersedia:
+   - Create clear migrations with proper indexes and foreign key constraints.
+   - Define `$fillable` (or `$guarded`), `casts()`, and relationships on Models.
+2. **Authorization & Validation**:
+   - Create a `Policy` whenever a resource has ownership or role rules.
+   - Create `Store...Request` and `Update...Request` with complete validation rules; ensure `authorize()` checks real `Policy`/permissions for protected endpoints (never blindly `return true;`).
+3. **Business Logic (`Action`)**:
+   - For write operations involving 2+ steps/tables or non-trivial logic, create a class under `app/Actions/<Feature>/` wrapped in `DB::transaction(...)`.
+4. **Controller & Routes**:
+   - Use named routes (`->name('users.index')`) for Ziggy and Wayfinder compatibility.
+   - For list pages, use Laravel's paginator (`paginate()->withQueryString()`) and eager loading (`with()`) to prevent *N+1 queries*.
+   - Return `Inertia::render('Users/Index', [...])` or `to_route(...)->with('success', '...')`.
+   - For **JSON API endpoints** (outside Inertia), place routes in `routes/api.php` and return `JsonResource` with proper HTTP status codes (`201`, `204`, `422`)—never mix with `Inertia::render()`.
+5. **Verification**:
+   - Verify no new/edited `.php` file exceeds 200 lines.
+   - Run tests and linter:
      - `php artisan test`
-     - `./vendor/bin/pint --test` *(jika Pint terpasang)*
+     - `./vendor/bin/pint --test` *(if Pint is installed)*

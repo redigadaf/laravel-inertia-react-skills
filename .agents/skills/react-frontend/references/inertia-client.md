@@ -1,12 +1,12 @@
-# Pola Client-Side Inertia.js + React
+# Client-Side Inertia.js + React Patterns
 
-Referensi penggunaan Inertia.js di sisi React (kompatibel dengan Inertia v2 dan v3).
+Reference for Inertia.js on the React client (compatible with Inertia v2 and v3).
 
-## Navigasi & Head
+## Navigation & Head
 
-- **Navigasi internal**: Selalu gunakan `<Link href={...}>` dari `@inertiajs/react` (bukan `<a>` biasa agar tidak full-page reload).
-- **Navigasi programatik**: Gunakan `router.visit()`, `router.get()`, `router.post()`, dll. bersama route helper proyek (Ziggy `route()` atau Wayfinder).
-- **Title & Meta**: Gunakan `<Head title="Judul Halaman" />` di setiap Page component.
+- **Internal navigation**: Always use `<Link href={...}>` from `@inertiajs/react` (never plain `<a>` tags, to avoid full-page reloads).
+- **Programmatic navigation**: Use `router.visit()`, `router.get()`, `router.post()`, etc. with the project's route helper (Ziggy `route()` or Wayfinder).
+- **Title & Meta**: Use `<Head title="Page Title" />` in every Page component.
 - **Persistent Layout**:
   ```jsx
   Index.layout = (page) => <AppLayout title="Users">{page}</AppLayout>;
@@ -14,27 +14,27 @@ Referensi penggunaan Inertia.js di sisi React (kompatibel dengan Inertia v2 dan 
 
 ## Form Handling (`useForm`)
 
-- Gunakan `useForm` untuk semua form yang berinteraksi dengan backend:
+- Use `useForm` for all forms interacting with the backend:
   ```jsx
   const { data, setData, post, put, processing, errors, reset } = useForm({
       name: user?.name ?? '',
       email: user?.email ?? '',
   });
   ```
-- Saat `e.preventDefault()`, kirim form menggunakan route helper proyek:
-  - **Ziggy**: `post(route('users.store'))` atau `put(route('users.update', user.id))`
-  - **Wayfinder**: `submit(UserController.store())` atau `post(store.url())`
-- Gunakan callback `onSuccess` untuk menutup modal, reset form, atau memicu toast jika diperlukan.
-- Untuk upload file bersama `PUT`/`PATCH`, kirim sebagai `POST` dengan `_method: 'put'` (keterbatasan multipart form PHP) atau gunakan `router.post(url, { _method: 'put', ... })`.
+- On `e.preventDefault()`, submit using the project's route helper:
+  - **Ziggy**: `post(route('users.store'))` or `put(route('users.update', user.id))`
+  - **Wayfinder**: `submit(UserController.store())` or `post(store.url())`
+- Use `onSuccess` callbacks to close modals, reset forms, or trigger toasts.
+- For file uploads with `PUT`/`PATCH`, submit as `POST` with `_method: 'put'` (PHP multipart limitation) or use `router.post(url, { _method: 'put', ... })`.
 
-## Shared Props & Flash Message
+## Shared Props & Flash Messages
 
-- Ambil `auth`, `flash`, atau shared props lain melalui `usePage().props`:
+- Access `auth`, `flash`, or other shared props via `usePage().props`:
   ```jsx
   const { auth, flash } = usePage().props;
   ```
-- Selalu gunakan optional chaining (`auth?.user`, `flash?.success`) agar aman saat prop belum dikirim.
-- Untuk notifikasi *flash message* (misal di `AppLayout`), pantau `flash` dengan `useEffect` agar toast/alert muncul sekali per perubahan:
+- Always use optional chaining (`auth?.user`, `flash?.success`) to guard against missing props.
+- For *flash message* notifications (e.g. in `AppLayout`), watch `flash` with `useEffect`:
   ```jsx
   useEffect(() => {
       if (flash?.success) toast.success(flash.success);
@@ -42,14 +42,14 @@ Referensi penggunaan Inertia.js di sisi React (kompatibel dengan Inertia v2 dan 
   }, [flash]);
   ```
 
-## Pagination & Reload Parsial
+## Pagination & Partial Reloads
 
-- Untuk halaman daftar (*list/table*), selalu render navigasi **pagination** saat backend mengirim objek paginator Laravel (`links`, `meta`, atau `prev_page_url`/`next_page_url`).
-- Gunakan `<Link href={link.url} preserveScroll preserveState>` untuk tombol halaman agar posisi scroll dan state filter tetap terjaga, serta nonaktifkan tombol jika `link.url` bernilai `null`.
-- Buat komponen pagination yang reusable di `components/shared/Pagination.jsx` agar tidak ditulis ulang di setiap halaman.
-- Untuk filter/pencarian di tabel:
+- For list/table pages, always render **pagination** controls when the backend returns a Laravel paginator (`links`, `meta`, or `prev_page_url`/`next_page_url`).
+- Use `<Link href={link.url} preserveScroll preserveState>` for page buttons to preserve scroll position and active filters, and disable buttons when `link.url` is `null`.
+- Create a reusable pagination component at `components/shared/Pagination.jsx` instead of duplicating it across pages.
+- For table search/filtering:
   ```jsx
-  // Contoh dengan Ziggy (sesuaikan jika proyek memakai Wayfinder)
+  // Example with Ziggy (adjust if the project uses Wayfinder)
   router.get(route('users.index'), { search }, {
       preserveState: true,
       preserveScroll: true,
@@ -57,12 +57,11 @@ Referensi penggunaan Inertia.js di sisi React (kompatibel dengan Inertia v2 dan 
       only: ['users', 'filters'],
   });
   ```
-- Selalu debounce input pencarian (misal 300ms) sebelum memanggil `router.get` agar tidak membanjiri server.
-- Manfaatkan fitur Inertia modern (`<Deferred>`, `<WhenVisible>`, `prefetch`, `usePoll`, serta `useHttp` dan *optimistic updates* jika memakai Inertia v3) alih-alih membuat fetch manual tanpa alasan jelas.
+- Always debounce search inputs (e.g. 300ms) before calling `router.get` to avoid flooding the server.
+- Leverage modern Inertia features (`<Deferred>`, `<WhenVisible>`, `prefetch`, `usePoll`, plus `useHttp` and *optimistic updates* on Inertia v3) instead of manual fetch calls without clear reason.
 
-## Optimasi Kecepatan Frontend
+## Frontend Performance Optimizations
 
-- **Prefetching Navigasi:** Gunakan `<Link prefetch>` (Inertia v2/v3) pada menu utama/sidebar agar halaman terasa instan saat diklik.
-- **Code Splitting Komponen Berat:** Gunakan `React.lazy()` + `Suspense` untuk library berat yang tidak langsung tampil di awal (misal *chart*, *rich-text editor*, atau *PDF viewer*).
-- **Optimasi Media:** Gunakan format gambar ringan (`WebP`/`AVIF`), `loading="lazy"`, serta dimensi `width`/`height` yang jelas.
-
+- **Prefetch Navigation:** Use `<Link prefetch>` (Inertia v2/v3) on primary sidebar/menu links so pages feel instant on click.
+- **Code Splitting Heavy Components:** Use `React.lazy()` + `Suspense` for heavy libraries not needed on initial render (e.g., charts, rich-text editors, PDF viewers).
+- **Media Optimization:** Use lightweight image formats (`WebP`/`AVIF`), `loading="lazy"`, and explicit `width`/`height` attributes.

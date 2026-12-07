@@ -1,39 +1,39 @@
 # Laravel + Inertia.js + React JS — Antigravity Rules & Skills
 
-Kumpulan *always-on rules* (`GEMINI.md`) dan *custom skills* (`.agents/skills/`) untuk pengembangan aplikasi **Laravel + Inertia.js + React JS + shadcn/ui + PostgreSQL** yang modular, aman, responsif, dan teruji.
+A collection of *always-on rules* (`GEMINI.md`) and *custom skills* (`.agents/skills/`) for building modular, secure, responsive, and well-tested **Laravel + Inertia.js + React JS + shadcn/ui + PostgreSQL** applications.
 
-## Isi Repository
+## Repository Structure
 
 ```text
 .
-├── GEMINI.md                              # Rule wajib yang selalu aktif
+├── GEMINI.md                              # Always-on project rules
 └── .agents/
     └── skills/
         ├── react-frontend/                # React JS (.jsx), full shadcn/ui, Inertia client, UI craft
         ├── laravel-backend/               # Laravel Action/Request/Resource/Policy, Inertia server, PostgreSQL
         ├── seo/                           # Multi-framework SEO, dynamic chunked sitemap, JSON-LD, dashboard SEO
-        └── testing/                       # Pest/PHPUnit, security checks, Pint/PHPStan, laporan .docs/testing/
+        └── testing/                       # Pest/PHPUnit, security checks, Pint/PHPStan, .docs/testing/ reports
 ```
 
-### Ringkasan Rule & Skills
+### Overview of Rules & Skills
 
 1. **`GEMINI.md` (Always-On Rule)**
-   - Batas **maksimal 200 baris per file** (`.php`, `.js`, `.jsx`) secara preventif sejak awal pembuatan fitur.
-   - Standar *clean code* (*early return*, anti-duplikasi) dan keamanan inti (`FormRequest`, `Policy`, `$request->validated()`, `throttle`, anti-XSS, anti-N+1).
+   - Preventive **200-line max per file** (`.php`, `.js`, `.jsx`) from the start of feature work.
+   - Clean code standards (*early return*, DRY) and core security (`FormRequest`, `Policy`, `$request->validated()`, `throttle`, anti-XSS, anti-N+1).
 2. **`react-frontend`**
-   - React JS (`.jsx`/`.js`), **full `shadcn/ui`** tanpa elemen UI HTML native, fleksibel **Ziggy / Wayfinder**, *pagination*, *flash* toast, responsif semua ukuran layar, dan panduan *UI design craft* (*Dashboard* vs *Landing Page*).
+   - React JS (`.jsx`/`.js`), **full `shadcn/ui`** with zero native HTML UI elements, flexible **Ziggy / Wayfinder** routing, pagination, flash toasts, full responsiveness across all screen sizes, and *UI design craft* (*Dashboard* vs *Landing Page*).
 3. **`laravel-backend`**
-   - Controller tipis, `Action` classes, `FormRequest`, `Resource`, `Policy`, autentikasi *session-based*, optimasi server (*select*, *cache*, *queue*), dan konvensi PostgreSQL (`ilike`, indexing, `DB::transaction`).
+   - Thin Controllers, `Action` classes, `FormRequest`, `Resource`, `Policy`, session-based auth, server optimizations (*select*, *cache*, *queue*), and PostgreSQL conventions (`ilike`, indexing, `DB::transaction`).
 4. **`seo`**
-   - Mendukung **Laravel + Inertia React, Next.js, Svelte, dan SvelteKit**: meta tags/SSR, *dynamic chunked sitemap*, `robots.txt`, JSON-LD Schema.org, serta manajemen SEO & sitemap dinamis lewat dashboard.
+   - Supports **Laravel + Inertia React, Next.js, Svelte, and SvelteKit**: meta tags/SSR, *dynamic chunked sitemaps*, `robots.txt`, JSON-LD Schema.org, and full dynamic SEO & sitemap management via dashboard.
 5. **`testing`**
-   - Pengujian Pest/PHPUnit (`assertInertia`, IDOR, Mass Assignment, Prop Leak), verifikasi wajib `pint` & `phpstan`, audit dependensi (`composer audit`, `npm audit`), `npm run build`, dan template laporan QA ke `.docs/testing/`.
+   - Pest/PHPUnit (`assertInertia`, IDOR, Mass Assignment, Prop Leak), required `pint` & `phpstan`, dependency audits (`composer audit`, `npm audit`), `npm run build`, and QA report templates in `.docs/testing/`.
 
-## Cara Pakai di Proyek Baru
+## Usage in a New Project
 
-1. Salin `GEMINI.md` dan folder `.agents/` ke root proyek aplikasimu *(opsional: tambahkan skill `impeccable` ke `.agents/skills/` jika dipakai)*.
-2. Sesuaikan bagian **Konteks Spesifik Proyek** di `GEMINI.md` (misalnya versi Inertia `v3` atau `v2`, serta `Ziggy` atau `Wayfinder`).
-3. Tambahkan baris berikut ke `.gitignore` **proyek aplikasimu** agar file konfigurasi AI dan log QA lokal tidak ikut ter-commit:
+1. Copy `GEMINI.md` and the `.agents/` folder to your application's root directory *(optionally add the `impeccable` skill to `.agents/skills/` if used)*.
+2. Adjust the **Project-Specific Context** section in `GEMINI.md` (e.g., Inertia `v3` or `v2`, `Ziggy` or `Wayfinder`).
+3. Add the following entries to your **application project's** `.gitignore` so AI configs and local QA logs are not committed:
 
 ```gitignore
 .agents/

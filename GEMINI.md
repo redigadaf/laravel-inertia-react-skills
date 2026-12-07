@@ -1,31 +1,31 @@
 # Project Rules: Laravel + Inertia + React JS
 
-Aturan ini selalu aktif untuk menjaga struktur kode tetap bersih, aman, dan modular.
+These rules are always active to keep the codebase clean, secure, and modular.
 
-## 1. Batas Ukuran File (Maksimal 200 Baris — Preventif)
-- Setiap file kode (`.php`, `.js`, `.jsx`) **maksimal 200 baris**.
-- Pecah secara modular **sejak awal pembuatan fitur**, jangan menunggu file membengkak:
-  - **Laravel:** Jaga Controller tetap tipis. Pindahkan validasi ke `FormRequest`, logika bisnis/mutasi ke `Action` (`app/Actions/...`), dan transformasi props ke `Resource`.
-  - **React JS / Inertia:** Pisahkan sub-komponen khusus 1 fitur ke `pages/<Fitur>/components/`, logika/state ke `pages/<Fitur>/hooks/`, dan komponen lintas banyak halaman ke `components/shared/`.
-- **Pengecualian:** Komponen dasar vendor (`resources/js/components/ui/*`), file generated (Wayfinder/Ziggy), serta file konfigurasi/seeder bawaan.
+## 1. File Size Limit (Max 200 Lines — Preventive)
+- Every code file (`.php`, `.js`, `.jsx`) must be **at most 200 lines**.
+- Split modules **from the start of feature development**, never wait for files to bloat:
+  - **Laravel:** Keep Controllers thin. Move validation to `FormRequest`, business logic/mutations to `Action` (`app/Actions/...`), and prop formatting to `Resource`.
+  - **React JS / Inertia:** Move feature-specific sub-components to `pages/<Feature>/components/`, state/logic to `pages/<Feature>/hooks/`, and cross-page reusable components to `components/shared/`.
+- **Exceptions:** Base vendor components (`resources/js/components/ui/*`), generated files (Wayfinder/Ziggy), and default config/seeder files.
 
-## 2. Clean Code & Arsitektur
-- Gunakan *early return* untuk menjaga *nesting* tetap dangkal dan mudah dibaca.
-- Hindari duplikasi logika; ekstrak helper atau komponen reusable jika pola yang sama muncul berulang.
-- Pertahankan komentar dan docstring yang sudah ada jika tidak terkait perubahan.
+## 2. Clean Code & Architecture
+- Use *early returns* to keep nesting shallow and readable.
+- Avoid logic duplication; extract shared helpers or reusable components when patterns repeat.
+- Preserve existing comments and docstrings unrelated to your changes.
 
-## 3. Keamanan & Performa Dasar
-- **Backend adalah sumber kebenaran:** Selalu lakukan validasi (`FormRequest`) dan otorisasi (`Policy`/`Gate`/middleware) di sisi server.
-- **Anti Mass Assignment & Upload Aman:** Gunakan `$request->validated()` (dilarang `$request->all()`) dengan `$fillable` eksplisit; validasi MIME & ukuran file upload; pasang `throttle` pada endpoint auth/publik.
-- **Anti XSS & Kebocoran Data:** Dilarang `dangerouslySetInnerHTML` tanpa sanitasi; pilih kolom secara eksplisit atau gunakan `Resource` agar data sensitif tidak bocor ke Inertia props.
-- **Query aman & efisien:** Gunakan Eloquent/Query Builder berparameter (tanpa raw SQL dengan string interpolasi) dan cegah *N+1 query* dengan *eager loading* (`with()`).
-- Jangan pernah hardcode API key, password, atau secret di dalam kode.
+## 3. Security & Basic Performance
+- **Backend is the source of truth:** Always enforce validation (`FormRequest`) and authorization (`Policy`/`Gate`/middleware) on the server.
+- **Anti Mass Assignment & Safe Uploads:** Always use `$request->validated()` (never `$request->all()`) with explicit `$fillable`; validate MIME types & max file size on uploads; apply `throttle` middleware on auth/public endpoints.
+- **Anti XSS & Data Leaks:** Never use `dangerouslySetInnerHTML` without sanitization; select columns explicitly or use `Resource` so sensitive attributes never leak into Inertia props.
+- **Safe & Efficient Queries:** Use parameterized Eloquent/Query Builder queries (no raw SQL string interpolation) and prevent *N+1 queries* with eager loading (`with()`).
+- Never hardcode API keys, passwords, or secrets in code.
 
-## 4. Konteks Spesifik Proyek *(Sesuaikan di Tiap Repo)*
-- **Frontend:** `React JS (.jsx/.js, tanpa TypeScript), Tailwind CSS, full shadcn/ui`
-- **Design System:** Ikuti `DESIGN.md` / `PRODUCT.md` dan aktifkan skill `impeccable` (jika tersedia) untuk pekerjaan UI.
-- **Inertia Version:** `v3` *(ubah ke `v2` jika proyek memakai v2)*
-- **Route Helper Frontend:** `Ziggy` *(atau `Wayfinder`)*
+## 4. Project-Specific Context *(Adjust per Repository)*
+- **Frontend:** `React JS (.jsx/.js, no TypeScript), Tailwind CSS, full shadcn/ui`
+- **Design System:** Follow `DESIGN.md` / `PRODUCT.md` and activate the `impeccable` skill (if available) for UI work.
+- **Inertia Version:** `v3` *(change to `v2` if the project uses v2)*
+- **Frontend Route Helper:** `Ziggy` *(or `Wayfinder`)*
 - **Database:** `PostgreSQL`
-- **Testing:** `Pest` *(atau `PHPUnit`)*
-- **Git Hygiene:** Pastikan `.agents/`, `GEMINI.md`, dan `.docs/` tercantum di `.gitignore` proyek aplikasi agar tidak ikut ter-commit.
+- **Testing:** `Pest` *(or `PHPUnit`)*
+- **Git Hygiene:** Ensure `.agents/`, `GEMINI.md`, and `.docs/` are listed in the application project's `.gitignore` so they are not committed.

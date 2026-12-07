@@ -1,16 +1,16 @@
-# Pola Server-Side Inertia.js (Laravel)
+# Server-Side Inertia.js Patterns (Laravel)
 
-Referensi penulisan respons Inertia di sisi Laravel (mendukung Inertia v2 dan v3).
+Reference for writing Inertia responses in Laravel (supports Inertia v2 and v3).
 
-## Kontrak Halaman & Route
+## Page Contracts & Routes
 
-- Nama komponen pada `Inertia::render('Users/Index', [...])` harus cocok persis (termasuk huruf besar/kecil) dengan struktur file di frontend (`resources/js/pages/` atau `Pages/`).
-- Selalu beri nama route (`->name('...')`) pada `routes/web.php` agar kompatibel dengan Ziggy maupun Wayfinder.
+- Component names in `Inertia::render('Users/Index', [...])` must match frontend file paths and casing (`resources/js/pages/` or `Pages/`) exactly.
+- Always name routes (`->name('...')`) in `routes/web.php` for Ziggy and Wayfinder compatibility.
 
 ## Shared Props (`HandleInertiaRequests`)
 
-- Batasi `auth.user` hanya pada kolom yang dibutuhkan UI (misalnya `id`, `name`, `email`, `role`)—jangan kirim seluruh object `$request->user()`.
-- Sediakan `flash` secara konsisten:
+- Restrict `auth.user` to UI-safe columns only (e.g., `id`, `name`, `email`, `role`)—never expose the entire `$request->user()` object.
+- Provide `flash` consistently:
   ```php
   'flash' => [
       'success' => fn () => $request->session()->get('success'),
@@ -18,9 +18,9 @@ Referensi penulisan respons Inertia di sisi Laravel (mendukung Inertia v2 dan v3
   ],
   ```
 
-## Pagination & Filtering Aman
+## Safe Pagination & Filtering
 
-- Selalu gunakan `paginate()` (bukan `get()`) untuk halaman daftar, disertai `withQueryString()` agar filter/search tidak hilang saat pindah halaman:
+- Always use `paginate()` (never `get()`) for list pages, paired with `withQueryString()` so search/filter params persist across page changes:
   ```php
   $users = User::query()
       ->when($request->string('search')->toString(), fn ($q, $search) =>
@@ -31,29 +31,27 @@ Referensi penulisan respons Inertia di sisi Laravel (mendukung Inertia v2 dan v3
       ->withQueryString()
       ->through(fn ($user) => UserResource::make($user)->resolve());
   ```
-- Kirim kembali nilai filter aktif (`'filters' => $request->only(['search'])`) agar state input di frontend tetap sinkron.
+- Pass active filter values back (`'filters' => $request->only(['search'])`) so frontend input state stays in sync.
 
 ## Optional & Deferred Props (v2 / v3)
 
-- Gunakan `Inertia::optional(fn () => ...)` untuk data yang hanya dimuat saat *partial reload* (`only: [...]`). Hindari `Inertia::lazy()` karena sudah dihapus di Inertia v3.
-- Gunakan `Inertia::defer(fn () => ...)` untuk data berat (misalnya statistik dashboard) agar halaman awal langsung terbuka cepat.
+- Use `Inertia::optional(fn () => ...)` for data loaded only on *partial reloads* (`only: [...]`). Avoid `Inertia::lazy()`, which was removed in Inertia v3.
+- Use `Inertia::defer(fn () => ...)` for heavy data (e.g., dashboard stats) so the initial page renders immediately.
 
-## Mutasi & Redirect
+## Mutations & Redirects
 
-- Setelah `POST`, `PUT`, `PATCH`, atau `DELETE`, selalu kembalikan redirect standar Laravel dengan flash message (`to_route('users.index')->with('success', 'Data berhasil disimpan.')` atau `back()->with('success', ...)`).
-- Jangan kembalikan `Inertia::render()` langsung dari endpoint mutasi (agar tidak memicu *double-submit* saat user me-refresh browser).
+- After `POST`, `PUT`, `PATCH`, or `DELETE`, always return a standard Laravel redirect with a flash message (`to_route('users.index')->with('success', 'Saved successfully.')` or `back()->with('success', ...)`).
+- Never return `Inertia::render()` directly from a mutation endpoint (prevents *double-submit* on browser refresh).
 
-## Autentikasi & Otorisasi
+## Authentication & Authorization
 
-- **Gunakan Session-Based Auth (`web` guard):** Untuk halaman Inertia (termasuk login standar, Breeze/Fortify, atau Socialite), gunakan cookie session + CSRF—**jangan** pakai JWT atau token `localStorage`.
-- Saat login manual, wajib panggil `$request->session()->regenerate()`; saat logout, panggil `Auth::logout()`, `$request->session()->invalidate()`, dan `$request->session()->regenerateToken()`.
-- **API terpisah (`routes/api.php`):** Jika aplikasi juga melayani mobile/third-party API, baru gunakan **Laravel Sanctum**.
-- Cek konvensi proyek untuk role/permission (`Policy`/`Gate` bawaan vs `spatie/laravel-permission`) sebelum menambah aturan otorisasi baru.
+- **Use Session-Based Auth (`web` guard):** For Inertia pages (standard login, Breeze/Fortify, or Socialite), use session cookies + CSRF—**never** JWTs or `localStorage` tokens.
+- On manual login, call `$request->session()->regenerate()`; on logout, call `Auth::logout()`, `$request->session()->invalidate()`, and `$request->session()->regenerateToken()`.
+- **Separate APIs (`routes/api.php`):** Use **Laravel Sanctum** only when serving mobile apps or third-party APIs.
+- Check project conventions for roles/permissions (native `Policy`/`Gate` vs `spatie/laravel-permission`) before adding new authorization rules.
 
-## Optimasi Kecepatan Server
+## Server Performance Optimizations
 
-- **Select Kolom Seperlunya:** Pada halaman daftar (`Index`), gunakan `->select([...])` agar kolom `text`/`jsonb` yang besar tidak ikut ditarik jika tidak ditampilkan.
-- **Cache Data Referensi:** Gunakan `Cache::remember()` untuk data master atau statistik berat yang jarang berubah (jangan lupa *invalidate cache* saat data diubah).
-- **Queue Proses Lambat:** Pindahkan pengiriman email, generate PDF/Excel besar, atau webhook eksternal ke **Queue** (`ShouldQueue`) agar respons HTTP ke user tetap instan.
-
-
+- **Select Only Needed Columns:** On list pages (`Index`), use `->select([...])` so large `text`/`jsonb` columns are not fetched when unused.
+- **Cache Reference Data:** Use `Cache::remember()` for rarely changing lookup data or heavy stats (always *invalidate cache* on write).
+- **Queue Slow Work:** Offload emails, large PDF/Excel exports, or external webhooks to **Queues** (`ShouldQueue`) so HTTP responses stay instant.

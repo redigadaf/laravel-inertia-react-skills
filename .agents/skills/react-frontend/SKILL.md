@@ -8,66 +8,66 @@ description: >-
 
 # React + Inertia + shadcn/ui Frontend
 
-Panduan pengembangan frontend untuk aplikasi Laravel + Inertia.js menggunakan React JS, Tailwind CSS, dan shadcn/ui.
+Frontend development guide for Laravel + Inertia.js applications using React JS, Tailwind CSS, and shadcn/ui.
 
-## Prinsip Utama
+## Core Principles
 
-1. **Modular Sejak Awal (Maksimal 200 Baris per File)**:
-   - Jangan tunggu sampai file membesar; langsung pecah sejak awal pembuatan fitur agar setiap `.js`/`.jsx` tetap ≤ 200 baris.
-   - Komponen/hook khusus satu fitur taruh di `pages/<Fitur>/components/` atau `hooks/`. Promosikan ke `components/shared/` atau `hooks/` global hanya jika dipakai di 2+ fitur.
-2. **Kode JavaScript Bersih & Konsisten**:
-   - Gunakan ES modules, destructuring props yang jelas, dan default value untuk mencegah runtime error `undefined`.
-   - Jaga struktur props yang diterima dari backend tetap konsisten dengan `Inertia::render(...)`.
-3. **Full shadcn/ui (Tanpa Elemen UI HTML Native)**:
-   - **Dilarang** memakai elemen UI HTML native (`<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<label>`) atau membuat modal/dropdown/tabs manual.
-   - Semua komponen UI **wajib** memakai `shadcn/ui` dari `@/components/ui/*`. Jika belum ada, install via `npx shadcn@latest add <component>`.
-   - Ikuti standar desain bersih, berkarakter, dan UX yang solid:
-     - Teknis komponen & *anti-AI-slop*: [shadcn-ui.md](./references/shadcn-ui.md)
-     - Arah desain, tipografi, warna & standar UX: [ui-design-craft.md](./references/ui-design-craft.md)
-4. **Navigasi & Form via Inertia**:
-   - Jangan gunakan `fetch` atau `axios` untuk navigasi halaman atau submit form standar Inertia; gunakan `<Link>`, `router`, dan `useForm`.
-   - Lihat pola detail di [inertia-client.md](./references/inertia-client.md).
+1. **Modular from the Start (Max 200 Lines per File)**:
+   - Never wait for files to grow large; split components from the start so every `.js`/`.jsx` file stays ≤ 200 lines.
+   - Place feature-specific components/hooks in `pages/<Feature>/components/` or `hooks/`. Promote to `components/shared/` or global `hooks/` only when reused across 2+ features.
+2. **Clean & Consistent JavaScript**:
+   - Use ES modules, clear prop destructuring, and default values to prevent `undefined` runtime errors.
+   - Keep prop shapes aligned with `Inertia::render(...)` from the backend.
+3. **Full shadcn/ui (Zero Native HTML UI Elements)**:
+   - **Never** use native HTML UI elements (`<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<label>`) or hand-rolled modals/dropdowns/tabs.
+   - All UI elements **must** use `shadcn/ui` from `@/components/ui/*`. If missing, install via `npx shadcn@latest add <component>`.
+   - Follow clean, distinctive design and UX standards:
+     - Component rules & *anti-AI-slop*: [shadcn-ui.md](./references/shadcn-ui.md)
+     - Visual direction, typography, color & UX standards: [ui-design-craft.md](./references/ui-design-craft.md)
+4. **Navigation & Forms via Inertia**:
+   - Never use `fetch` or `axios` for standard Inertia page navigation or form submissions; use `<Link>`, `router`, and `useForm`.
+   - See detailed patterns in [inertia-client.md](./references/inertia-client.md).
 
-## Struktur Direktori yang Disarankan
+## Recommended Directory Structure
 
 ```text
 resources/js/
 ├── components/
-│   ├── ui/                 # Komponen dasar shadcn/ui (jangan ubah sembarangan)
-│   └── shared/             # Komponen reusable lintas halaman
-├── hooks/                  # Custom hooks global
+│   ├── ui/                 # Base shadcn/ui components (avoid arbitrary edits)
+│   └── shared/             # Reusable components shared across multiple pages
+├── hooks/                  # Global custom hooks
 ├── layouts/                # Persistent layouts (AppLayout, AuthLayout, GuestLayout)
-├── lib/                    # Helper & utilities (cn, formatters)
-├── pages/                  # Halaman Inertia (cocokkan dengan Inertia::render)
+├── lib/                    # Helpers & utilities (cn, formatters)
+├── pages/                  # Inertia pages (match Inertia::render targets)
 │   └── Users/
-│       ├── Index.jsx       # Entry page (ringkas, komposisi komponen)
+│       ├── Index.jsx       # Entry page (concise, composes components)
 │       ├── Create.jsx
 │       ├── Edit.jsx
-│       ├── components/     # Sub-komponen khusus fitur Users (Table, Form, Modal)
-│       └── hooks/          # Custom hooks khusus fitur Users
+│       ├── components/     # Feature-specific sub-components (Table, Form, Modal)
+│       └── hooks/          # Feature-specific custom hooks
 ```
 
-## Alur Kerja Pembuatan / Perubahan Halaman
+## Page Creation / Modification Workflow
 
-1. **Cek Kontrak Props, Casing Folder & Route Helper**:
-   - Cek struktur `resources/js/app.jsx` atau folder yang ada (`pages/` vs `Pages/`) sebelum membuat halaman baru agar casing cocok di Linux/Windows.
-   - Pastikan nama file di `pages/...` (atau `Pages/...`) sama persis dengan target `Inertia::render(...)` dari backend.
-   - Cek route helper yang dipakai proyek (dari `package.json` / halaman yang sudah ada):
-     - **Ziggy**: gunakan `route('nama.route', params)`.
-     - **Wayfinder**: import action/route dari `@/actions/...` atau `@/routes/...`.
-   - Hindari hardcode string URL jika salah satu helper di atas tersedia.
-2. **Tentukan Layout**:
-   - Gunakan persistent layout (`Page.layout = (page) => <AppLayout>{page}</AppLayout>`) agar state layout (sidebar, scroll, audio/notifikasi) tidak reset saat navigasi.
-3. **Bangun UI dari Komposisi Kecil**:
-   - Buat komponen presentational kecil (tabel, filter bar, form fields, dialog konfirmasi, pagination).
-   - Untuk halaman daftar/tabel, selalu sertakan kontrol **pagination** (gunakan komponen shared seperti `Pagination.jsx`) jika data dari backend dipaginasi.
-   - Pastikan tampilan **mobile-first & responsif di semua ukuran layar** (mobile, tablet, desktop) tanpa *horizontal overflow* halaman.
-   - Gunakan `cn()` untuk penggabungan class Tailwind yang kondisional.
-   - Tangani semua state UI: *loading/processing*, *empty state*, *validation error*, dan *disabled state* saat submit.
-4. **Tangani Form & Feedback**:
-   - Gunakan `useForm` untuk form state, `processing`, dan `errors`.
-   - Tampilkan error validasi per field dan feedback toast/alert dari *flash props* jika tersedia.
-5. **Verifikasi**:
-   - Pastikan tidak ada file baru/edit yang melebihi 200 baris (kecuali file vendor `components/ui/`).
-   - Jalankan build (dan lint jika tersedia di proyek):
+1. **Check Prop Contracts, Folder Casing & Route Helper**:
+   - Check `resources/js/app.jsx` or existing directories (`pages/` vs `Pages/`) before creating new pages so casing matches on both Linux and Windows.
+   - Ensure file paths under `pages/...` (or `Pages/...`) match `Inertia::render(...)` targets exactly.
+   - Detect the project's route helper (from `package.json` / existing pages):
+     - **Ziggy**: use `route('route.name', params)`.
+     - **Wayfinder**: import actions/routes from `@/actions/...` or `@/routes/...`.
+   - Avoid hardcoded URL strings when either helper is available.
+2. **Set Persistent Layout**:
+   - Use persistent layouts (`Page.layout = (page) => <AppLayout>{page}</AppLayout>`) so layout state (sidebar, scroll, notifications) persists across visits.
+3. **Compose Small UI Components**:
+   - Build small presentational components (tables, filter bars, form fields, confirmation dialogs, pagination).
+   - For list/table pages, always include **pagination** controls (e.g. shared `Pagination.jsx`) when backend data is paginated.
+   - Ensure **mobile-first responsiveness across all screen sizes** (mobile, tablet, desktop) with zero horizontal page overflow.
+   - Use `cn()` for conditional Tailwind class merging.
+   - Handle all UI states: *loading/processing*, *empty state*, *validation errors*, and *disabled state* during submission.
+4. **Handle Forms & Feedback**:
+   - Use `useForm` for form state, `processing`, and `errors`.
+   - Display per-field validation errors and toast/alert feedback from *flash props* when available.
+5. **Verification**:
+   - Verify no new/edited file exceeds 200 lines (except vendor `components/ui/`).
+   - Run the build (and lint if configured):
      - `npm run build`
