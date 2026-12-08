@@ -28,4 +28,4 @@ These rules are always active to keep the codebase clean, secure, and modular.
 - **Frontend Route Helper:** `Ziggy` *(or `Wayfinder`)*
 - **Database:** `PostgreSQL`
 - **Testing:** `Pest` *(or `PHPUnit`)*
-- **Git Hygiene:** Ensure `.agents/`, `GEMINI.md`, and `.docs/` are listed in the application project's `.gitignore` so they are not committed.
+- **Git Hygiene:** Ensure `.agents/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, and `.docs/` are listed in the application project's `.gitignore` so they are not committed.
