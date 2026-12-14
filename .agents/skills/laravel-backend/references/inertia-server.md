@@ -77,5 +77,5 @@ Reference for writing Inertia responses in Laravel (supports Inertia v2 and v3).
 ## Server Performance Optimizations
 
 - **Select Only Needed Columns:** On list pages (`Index`), use `->select([...])` so large `text`/`jsonb` columns are not fetched when unused.
-- **Cache Reference Data:** Use `Cache::remember()` for rarely changing lookup data or heavy stats (always *invalidate cache* on write).
+- **Cache Global Settings & Reference Data + Auto-Invalidation:** Use `Cache::remember()` for DB settings or lookup data read on every request, and invalidate the cache in the model's `booted()` (`saved` / `deleted` events) or inside the mutating Action. Guard any early DB reads (e.g. in `AppServiceProvider` or middleware) with `Schema::hasTable('...')` so `artisan migrate`, `package:discover`, and fresh tests never crash before migrations run.
 - **Queue Slow Work:** Offload emails, large PDF/Excel exports, or external webhooks to **Queues** (`ShouldQueue`) so HTTP responses stay instant.

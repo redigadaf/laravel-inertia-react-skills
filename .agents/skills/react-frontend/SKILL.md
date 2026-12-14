@@ -12,20 +12,22 @@ Frontend development guide for Laravel + Inertia.js applications using React JS,
 
 ## Core Principles
 
-1. **Modular from the Start (Max 200 Lines per File)**:
-   - Never wait for files to grow large; split components from the start so every `.js`/`.jsx` file stays ≤ 200 lines.
-   - Place feature-specific components/hooks in `pages/<Feature>/components/` or `hooks/`. Promote to `components/shared/` or global `hooks/` only when reused across 2+ features.
+1. **Modular & Proportional (Target ≤ 200 Lines per File)**:
+   - Split modules by natural responsibility from the start (`Page` composition, `Table`/`Filters`, `Form` fields, `hooks/use*.js` for complex state/effects) so `.js`/`.jsx` files stay ≤ 200 lines.
+   - Avoid over-fragmentation: do not split a cohesive component into tiny micro-files just to chase a line count. Place feature-specific sub-components in `pages/<Feature>/components/` or `hooks/`, and promote to `components/shared/` only when reused across 2+ features.
 2. **Clean & Consistent JavaScript**:
    - Use ES modules, clear prop destructuring, and default values to prevent `undefined` runtime errors.
    - Keep prop shapes aligned with `Inertia::render(...)` from the backend.
-3. **Full shadcn/ui (Zero Native HTML UI Elements)**:
-   - **Never** use native HTML UI elements (`<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<label>`) or hand-rolled modals/dropdowns/tabs.
-   - All UI elements **must** use `shadcn/ui` from `@/components/ui/*`. If missing, install via `npx shadcn@latest add <component>`.
+3. **Project Design System First, Then `shadcn/ui` (Avoid Raw Native UI)**:
+   - **Check `components/shared/*` and existing project UI components first** before adding new primitives. Use `@/components/ui/*` (`shadcn/ui`) for missing base UI elements instead of raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, or hand-rolled modals/dropdowns.
+   - Only install missing `shadcn/ui` primitives via `npx shadcn@latest add <component>` when neither `shared/*` nor `ui/*` provides them.
    - Follow clean, distinctive design and UX standards:
      - Component rules & *anti-AI-slop*: [shadcn-ui.md](./references/shadcn-ui.md)
      - Visual direction, typography, color & UX standards: [ui-design-craft.md](./references/ui-design-craft.md)
-4. **Navigation & Forms via Inertia**:
-   - Never use `fetch` or `axios` for standard Inertia page navigation or form submissions; use `<Link>`, `router`, and `useForm`.
+4. **Navigation vs. Async Lookups**:
+   - Use `<Link>`, `router`, and `useForm` for all Inertia page navigation and standard form submissions.
+   - Use `useHttp` (Inertia v3) or `fetch` / `axios` only for non-navigation JSON lookups (e.g., modal lazy-loading, media pickers, or async autocomplete).
+   - Always set `type="button"` on non-submit buttons inside `<form>` (such as pagination `Prev`/`Next`, tab switchers, or secondary actions) to prevent accidental form submission.
    - See detailed patterns in [inertia-client.md](./references/inertia-client.md).
 
 ## Recommended Directory Structure

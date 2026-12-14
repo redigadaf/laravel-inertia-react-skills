@@ -2,16 +2,16 @@
 
 Guidelines for using `shadcn/ui` components and Tailwind CSS consistently, accessibly, and maintainably.
 
-## Mandatory Full `shadcn/ui` Rules
+## Component Priority & `shadcn/ui` Rules
 
-1. **Zero Native HTML UI Elements**:
-   - **Never** use `<button>`, `<input>`, `<select>`, `<textarea>`, `<label>`, `<table>`, or hand-rolled modals/dropdowns/tabs/tooltips.
-   - Always use `shadcn/ui` equivalents: `Button`, `Input`, `Select`, `Textarea`, `Checkbox`, `Switch`, `Label`, `Table`, `Card`, `Dialog`, `AlertDialog`, `DropdownMenu`, `Tabs`, `Badge`, `Pagination`, `Separator`, etc.
-   - Native HTML elements (`div`, `section`, `main`, `header`, `form`) are strictly for semantic layout wrappers.
+1. **Reuse Project Components First, Avoid Raw Native HTML UI**:
+   - Check `components/shared/*` and existing project components before creating or installing new UI primitives.
+   - For base UI elements not already provided by the project, use `shadcn/ui` equivalents (`Button`, `Input`, `Select`, `Textarea`, `Checkbox`, `Switch`, `Label`, `Table`, `Card`, `Dialog`, `AlertDialog`, `DropdownMenu`, `Tabs`, `Badge`, `Pagination`, `Separator`) rather than raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, or hand-rolled modals/dropdowns.
+   - Native HTML elements (`div`, `section`, `main`, `header`, `form`) are for semantic layout wrappers.
 2. **Do Not Modify Base `@/components/ui/*` for Single-Feature Needs**:
    - For feature-specific variations (e.g., table row action buttons or delete confirmation modals), create wrapper components in `components/shared/` or `pages/<Feature>/components/`.
-3. **Always Install via CLI When Missing**:
-   - Never fall back to native HTML if a component is not yet installed. Run `npx shadcn@latest add <component>` to keep Radix/Lucide dependencies and path aliases in sync.
+3. **Install Missing `shadcn/ui` Primitives via CLI**:
+   - When neither `shared/*` nor `ui/*` has the needed primitive, run `npx shadcn@latest add <component>` to keep Radix/Lucide dependencies and path aliases in sync.
 4. **Use `cn()` for Dynamic Classes**:
    - Always merge conditional classes using `cn` from `@/lib/utils`, never manual string concatenation.
 5. **Icon Consistency (`lucide-react`)**:
@@ -23,6 +23,7 @@ Guidelines for using `shadcn/ui` components and Tailwind CSS consistently, acces
 - For `Select` / `RadioGroup`, bind via `onValueChange={(val) => setData('field', val)}`; for `Checkbox` / `Switch`, use `onCheckedChange={(checked) => setData('field', checked)}`. Never use `<SelectItem value="">` (empty strings throw a Radix UI runtime error—use a sentinel value like `"all"`).
 - Render validation errors below the relevant field with `aria-invalid={Boolean(errors.field)}`.
 - Disable submit buttons when `processing` is `true` and show a clear loading indicator (e.g. spinner + text).
+- Always add `type="button"` to any non-submit button rendered inside a `<form>` (e.g., pagination `Prev`/`Next`, tab triggers, modal/picker buttons, or cancel actions) or place them outside the `<form>` so they never trigger form submission.
 - Always use `AlertDialog` or `Dialog` for destructive confirmations—never `window.confirm()`.
 
 ## Tables & Data Display

@@ -48,7 +48,7 @@ See Pest examples (`assertInertia`, IDOR, Mass Assignment, Prop Leak) and the re
 2. Run build & security/quality checks:
    - `npm run build` *(and `npm run lint` if configured)*
    - `composer audit` and `npm audit` *(during major feature QA or before release)*
-   - `./vendor/bin/pint --test` and `./vendor/bin/phpstan analyse` *(required—if `larastan/larastan` is not yet installed in the project, install it and set up `phpstan.neon` first)*
+   - `./vendor/bin/pint --test` *(if Pint is installed)* and `./vendor/bin/phpstan analyse` *(optional—run only if Larastan/PHPStan is already configured in the project; never install it mid-task unless requested)*
 3. If browser verification is requested, check for zero console/runtime errors and verify both desktop and mobile viewports.
 
 ## 4. Reporting to `.docs/testing/`
